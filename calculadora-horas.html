@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Calculadora de Horas</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #1a1a2e;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      font-family: 'Segoe UI', sans-serif;
+      padding: 30px 16px;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .calc {
+      background: #16213e;
+      border-radius: 24px;
+      padding: 28px 24px;
+      width: 340px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+
+    .title {
+      text-align: center;
+      color: #a0aec0;
+      font-size: 13px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    .display {
+      background: #0f3460;
+      border-radius: 16px;
+      padding: 20px 16px 14px;
+      margin-bottom: 20px;
+      min-height: 100px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-end;
+    }
+
+    .display .expression {
+      color: #718096;
+      font-size: 14px;
+      min-height: 20px;
+      word-break: break-all;
+      text-align: right;
+    }
+
+    .display .current {
+      color: #e2e8f0;
+      font-size: 32px;
+      font-weight: 300;
+      margin-top: 6px;
+      word-break: break-all;
+      text-align: right;
+    }
+
+    .display .result {
+      color: #68d391;
+      font-size: 22px;
+      margin-top: 4px;
+      min-height: 28px;
+      text-align: right;
+    }
+
+    .hint {
+      color: #4a5568;
+      font-size: 11px;
+      text-align: center;
+      margin-bottom: 14px;
+      line-height: 1.6;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 18px 0;
+      font-size: 18px;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.1s;
+      font-weight: 500;
+    }
+
+    button:active { transform: scale(0.93); opacity: 0.85; }
+
+    .btn-num { background: #1a365d; color: #e2e8f0; }
+    .btn-num:hover { background: #2a4a7f; }
+
+    .btn-op { background: #2d6a4f; color: #d8f3dc; font-size: 22px; }
+    .btn-op:hover { background: #40916c; }
+
+    .btn-colon { background: #1a365d; color: #90cdf4; font-size: 20px; }
+    .btn-colon:hover { background: #2a4a7f; }
+
+    .btn-clear { background: #742a2a; color: #fed7d7; font-size: 15px; }
+    .btn-clear:hover { background: #9b2c2c; }
+
+    .btn-back { background: #744210; color: #fefcbf; font-size: 15px; }
+    .btn-back:hover { background: #975a16; }
+
+    .btn-equal {
+      background: #2b6cb0;
+      color: #bee3f8;
+      font-size: 22px;
+      grid-column: span 2;
+    }
+    .btn-equal:hover { background: #3182ce; }
+
+    .error { color: #fc8181 !important; font-size: 16px !important; }
+
+    /* Histórico */
+    .history-panel {
+      background: #16213e;
+      border-radius: 24px;
+      padding: 24px 20px;
+      width: 300px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+      display: flex;
+      flex-direction: column;
+      max-height: 560px;
+    }
+
+    .history-title {
+      text-align: center;
+      color: #a0aec0;
+      font-size: 13px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .history-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-list::-webkit-scrollbar { width: 4px; }
+    .history-list::-webkit-scrollbar-track { background: transparent; }
+    .history-list::-webkit-scrollbar-thumb { background: #2d3748; border-radius: 4px; }
+
+    .history-item {
+      background: #0f3460;
+      border-radius: 12px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .history-item:hover { background: #1a4a7a; }
+
+    .history-item .h-expr {
+      color: #718096;
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+
+    .history-item .h-result {
+      color: #68d391;
+      font-size: 18px;
+      font-weight: 500;
+    }
+
+    .history-empty {
+      color: #4a5568;
+      font-size: 13px;
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .btn-clear-history {
+      margin-top: 14px;
+      background: #2d3748;
+      color: #a0aec0;
+      border: none;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-clear-history:hover { background: #4a5568; }
+  </style>
+</head>
+<body>
+
+<div class="calc">
+  <div class="title">⏱ Calculadora de Horas</div>
+
+  <div class="display">
+    <div class="expression" id="expression"></div>
+    <div class="current" id="current">0:00</div>
+    <div class="result" id="result"></div>
+  </div>
+
+  <div class="hint">
+    Formato: HH:MM &nbsp;|&nbsp; Ex: 8:43 + 3:46 &nbsp;|&nbsp; 44:00 ÷ 5<br>
+    <span style="color:#4a5568">Enter = calcular &nbsp;|&nbsp; Delete = limpar</span>
+  </div>
+
+  <div class="buttons">
+    <button class="btn-clear" onclick="clearAll()">C</button>
+    <button class="btn-back" onclick="backspace()">⌫</button>
+    <button class="btn-op" onclick="addOp('÷')">÷</button>
+    <button class="btn-op" onclick="addOp('×')">×</button>
+
+    <button class="btn-num" onclick="addChar('7')">7</button>
+    <button class="btn-num" onclick="addChar('8')">8</button>
+    <button class="btn-num" onclick="addChar('9')">9</button>
+    <button class="btn-op" onclick="addOp('-')">−</button>
+
+    <button class="btn-num" onclick="addChar('4')">4</button>
+    <button class="btn-num" onclick="addChar('5')">5</button>
+    <button class="btn-num" onclick="addChar('6')">6</button>
+    <button class="btn-op" onclick="addOp('+')">+</button>
+
+    <button class="btn-num" onclick="addChar('1')">1</button>
+    <button class="btn-num" onclick="addChar('2')">2</button>
+    <button class="btn-num" onclick="addChar('3')">3</button>
+    <button class="btn-colon" onclick="addChar(':')">:</button>
+
+    <button class="btn-num" onclick="addChar('0')" style="grid-column: span 2;">0</button>
+    <button class="btn-equal" onclick="calculate()">=</button>
+  </div>
+</div>
+
+<!-- Painel de Histórico -->
+<div class="history-panel">
+  <div class="history-title">📋 Histórico</div>
+  <div class="history-list" id="historyList">
+    <div class="history-empty" id="historyEmpty">Nenhum cálculo ainda.</div>
+  </div>
+  <button class="btn-clear-history" onclick="clearHistory()">Limpar histórico</button>
+</div>
+
+<script>
+  let expression = '';
+  const OPS = ['+', '-', '×', '÷'];
+  let history = [];
+
+  function updateDisplay() {
+    document.getElementById('expression').textContent = expression;
+  }
+
+  function addChar(ch) {
+    if (ch === ':') {
+      const tokens = splitTokens(expression);
+      const last = tokens[tokens.length - 1] || '';
+      if (last.includes(':')) return;
+    }
+    expression += ch;
+    document.getElementById('current').textContent = expression;
+    document.getElementById('current').classList.remove('error');
+    document.getElementById('result').textContent = '';
+    updateDisplay();
+  }
+
+  function addOp(op) {
+    if (expression === '') return;
+    const last = expression[expression.length - 1];
+    if (OPS.includes(last) || last === ' ') {
+      expression = expression.slice(0, -3);
+    }
+    expression += ` ${op} `;
+    document.getElementById('current').textContent = expression;
+    document.getElementById('result').textContent = '';
+    updateDisplay();
+  }
+
+  function backspace() {
+    if (expression.endsWith(' ')) {
+      expression = expression.slice(0, -3);
+    } else {
+      expression = expression.slice(0, -1);
+    }
+    document.getElementById('current').textContent = expression || '0:00';
+    document.getElementById('result').textContent = '';
+    updateDisplay();
+  }
+
+  function clearAll() {
+    expression = '';
+    document.getElementById('current').textContent = '0:00';
+    document.getElementById('current').classList.remove('error');
+    document.getElementById('result').textContent = '';
+    document.getElementById('expression').textContent = '';
+  }
+
+  function toMinutes(str) {
+    str = str.trim();
+    if (str.includes(':')) {
+      const parts = str.split(':');
+      const h = parseInt(parts[0], 10);
+      const m = parseInt(parts[1], 10);
+      if (isNaN(h) || isNaN(m)) throw new Error('Formato inválido');
+      return h * 60 + m;
+    } else {
+      const n = parseFloat(str);
+      if (isNaN(n)) throw new Error('Número inválido');
+      return n;
+    }
+  }
+
+  function toHHMM(totalMinutes) {
+    const neg = totalMinutes < 0;
+    const abs = Math.abs(Math.round(totalMinutes));
+    const h = Math.floor(abs / 60);
+    const m = abs % 60;
+    return (neg ? '-' : '') + h + ':' + String(m).padStart(2, '0');
+  }
+
+  function splitTokens(expr) {
+    return expr.split(/\s+/).filter(t => t !== '');
+  }
+
+  function calculate() {
+    try {
+      const tokens = splitTokens(expression);
+      if (tokens.length === 0) return;
+
+      let result = toMinutes(tokens[0]);
+      let i = 1;
+
+      while (i < tokens.length) {
+        const op = tokens[i];
+        const next = tokens[i + 1];
+        if (!next) throw new Error('Expressão incompleta');
+
+        if (op === '+') {
+          result += toMinutes(next);
+        } else if (op === '-') {
+          result -= toMinutes(next);
+        } else if (op === '×') {
+          const fator = parseFloat(next);
+          if (isNaN(fator)) throw new Error('Multiplicador inválido');
+          result = result * fator;
+        } else if (op === '÷') {
+          const divisor = parseFloat(next);
+          if (isNaN(divisor) || divisor === 0) throw new Error('Divisão inválida');
+          result = result / divisor;
+        }
+        i += 2;
+      }
+
+      const resultStr = toHHMM(result);
+      document.getElementById('result').textContent = '= ' + resultStr;
+      document.getElementById('result').classList.remove('error');
+
+      // Salva no histórico
+      addToHistory(expression, resultStr);
+
+      expression = resultStr;
+      document.getElementById('current').textContent = resultStr;
+      updateDisplay();
+
+    } catch (e) {
+      const el = document.getElementById('current');
+      el.textContent = 'Erro';
+      el.classList.add('error');
+      document.getElementById('result').textContent = e.message;
+    }
+  }
+
+  function addToHistory(expr, result) {
+    const now = new Date();
+    const time = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    history.unshift({ expr, result, time });
+    renderHistory();
+  }
+
+  function renderHistory() {
+    const list = document.getElementById('historyList');
+    const empty = document.getElementById('historyEmpty');
+
+    if (history.length === 0) {
+      list.innerHTML = '<div class="history-empty" id="historyEmpty">Nenhum cálculo ainda.</div>';
+      return;
+    }
+
+    list.innerHTML = history.map((item, index) => `
+      <div class="history-item" onclick="reuseResult('${item.result}')" title="Clique para reutilizar o resultado">
+        <div class="h-expr">${item.time} &nbsp;·&nbsp; ${item.expr}</div>
+        <div class="h-result">= ${item.result}</div>
+      </div>
+    `).join('');
+  }
+
+  function reuseResult(result) {
+    expression = result;
+    document.getElementById('current').textContent = result;
+    document.getElementById('current').classList.remove('error');
+    document.getElementById('result').textContent = '';
+    document.getElementById('expression').textContent = result;
+  }
+
+  function clearHistory() {
+    history = [];
+    renderHistory();
+  }
+
+  // Teclado
+  document.addEventListener('keydown', (e) => {
+    if (e.key >= '0' && e.key <= '9') addChar(e.key);
+    else if (e.key === ':') addChar(':');
+    else if (e.key === '+') addOp('+');
+    else if (e.key === '-') addOp('-');
+    else if (e.key === '*') addOp('×');
+    else if (e.key === '/') { e.preventDefault(); addOp('÷'); }
+    else if (e.key === 'Enter') { e.preventDefault(); calculate(); }
+    else if (e.key === 'Delete') clearAll();
+    else if (e.key === 'Backspace') backspace();
+    else if (e.key === 'Escape') clearAll();
+  });
+</script>
+
+</body>
+</html>
