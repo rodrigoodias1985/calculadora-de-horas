@@ -19,6 +19,7 @@
       flex-wrap: wrap;
     }
 
+    /* ── CALCULADORA DE HORAS ── */
     .calc {
       background: #16213e;
       border-radius: 24px;
@@ -124,16 +125,16 @@
 
     .error { color: #fc8181 !important; font-size: 16px !important; }
 
-    /* Histórico */
+    /* ── HISTÓRICO ── */
     .history-panel {
       background: #16213e;
       border-radius: 24px;
       padding: 24px 20px;
-      width: 300px;
+      width: 280px;
       box-shadow: 0 20px 60px rgba(0,0,0,0.5);
       display: flex;
       flex-direction: column;
-      max-height: 560px;
+      max-height: 620px;
     }
 
     .history-title {
@@ -167,17 +168,8 @@
 
     .history-item:hover { background: #1a4a7a; }
 
-    .history-item .h-expr {
-      color: #718096;
-      font-size: 12px;
-      margin-bottom: 4px;
-    }
-
-    .history-item .h-result {
-      color: #68d391;
-      font-size: 18px;
-      font-weight: 500;
-    }
+    .history-item .h-expr { color: #718096; font-size: 12px; margin-bottom: 4px; }
+    .history-item .h-result { color: #68d391; font-size: 18px; font-weight: 500; }
 
     .history-empty {
       color: #4a5568;
@@ -196,13 +188,144 @@
       font-size: 13px;
       cursor: pointer;
       transition: background 0.15s;
+      font-weight: 500;
     }
 
     .btn-clear-history:hover { background: #4a5568; }
+
+    /* ── CALCULADORA DE JORNADA ── */
+    .jornada-panel {
+      background: #16213e;
+      border-radius: 24px;
+      padding: 28px 24px;
+      width: 340px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+
+    .jornada-form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-group label {
+      color: #a0aec0;
+      font-size: 12px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .field-group input {
+      background: #0f3460;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 16px;
+      color: #e2e8f0;
+      font-size: 20px;
+      font-family: 'Segoe UI', sans-serif;
+      outline: none;
+      width: 100%;
+      transition: background 0.15s;
+    }
+
+    .field-group input:focus { background: #1a4a7a; }
+    .field-group input::placeholder { color: #4a5568; }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .btn-calcular-jornada {
+      background: #2b6cb0;
+      color: #bee3f8;
+      border: none;
+      border-radius: 12px;
+      padding: 16px;
+      font-size: 16px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.15s, transform 0.1s;
+      margin-top: 4px;
+      letter-spacing: 1px;
+    }
+
+    .btn-calcular-jornada:hover { background: #3182ce; }
+    .btn-calcular-jornada:active { transform: scale(0.97); }
+
+    .btn-limpar-jornada {
+      background: #2d3748;
+      color: #a0aec0;
+      border: none;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 14px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: background 0.15s;
+    }
+
+    .btn-limpar-jornada:hover { background: #4a5568; }
+
+    .jornada-resultado {
+      background: #0f3460;
+      border-radius: 16px;
+      padding: 20px 16px;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .jornada-resultado.visivel { display: flex; }
+
+    .resultado-linha {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #1a365d;
+      padding-bottom: 10px;
+    }
+
+    .resultado-linha:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .resultado-linha .r-label { color: #718096; font-size: 13px; }
+    .resultado-linha .r-value { color: #68d391; font-size: 20px; font-weight: 600; }
+
+    .resultado-linha.destaque .r-label { color: #a0aec0; font-size: 14px; }
+    .resultado-linha.destaque .r-value { color: #90cdf4; font-size: 24px; }
+
+    .noturna-badge {
+      background: #2d3748;
+      color: #f6ad55;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      text-align: center;
+      display: none;
+    }
+
+    .noturna-badge.visivel { display: block; }
+
+    .jornada-erro {
+      color: #fc8181;
+      font-size: 13px;
+      text-align: center;
+      display: none;
+      margin-top: 4px;
+    }
   </style>
 </head>
 <body>
 
+<!-- Calculadora de Horas -->
 <div class="calc">
   <div class="title">⏱ Calculadora de Horas</div>
 
@@ -243,16 +366,72 @@
   </div>
 </div>
 
-<!-- Painel de Histórico -->
+<!-- Histórico -->
 <div class="history-panel">
   <div class="history-title">📋 Histórico</div>
   <div class="history-list" id="historyList">
-    <div class="history-empty" id="historyEmpty">Nenhum cálculo ainda.</div>
+    <div class="history-empty">Nenhum cálculo ainda.</div>
   </div>
   <button class="btn-clear-history" onclick="clearHistory()">Limpar histórico</button>
 </div>
 
+<!-- Calculadora de Jornada -->
+<div class="jornada-panel">
+  <div class="title">📅 Calculadora de Jornada</div>
+
+  <div class="jornada-form">
+
+    <div class="field-row">
+      <div class="field-group">
+        <label>Entrada</label>
+        <input type="time" id="j-entrada" />
+      </div>
+      <div class="field-group">
+        <label>Saída</label>
+        <input type="time" id="j-saida" />
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field-group">
+        <label>Intervalo</label>
+        <input type="time" id="j-intervalo" value="01:00" />
+      </div>
+      <div class="field-group">
+        <label>Dias / Semana</label>
+        <input type="number" id="j-dias" min="1" max="7" value="5" placeholder="5" />
+      </div>
+    </div>
+
+    <button class="btn-calcular-jornada" onclick="calcularJornada()">CALCULAR</button>
+    <button class="btn-limpar-jornada" onclick="limparJornada()">Limpar</button>
+
+    <div class="jornada-erro" id="jornada-erro"></div>
+    <div class="noturna-badge" id="noturna-badge">🌙 Jornada noturna detectada — saída no dia seguinte</div>
+
+    <div class="jornada-resultado" id="jornada-resultado">
+      <div class="resultado-linha destaque">
+        <span class="r-label">⏱ Jornada Diária</span>
+        <span class="r-value" id="r-diaria">--</span>
+      </div>
+      <div class="resultado-linha">
+        <span class="r-label">📆 Jornada Semanal</span>
+        <span class="r-value" id="r-semanal">--</span>
+      </div>
+      <div class="resultado-linha">
+        <span class="r-label">
+          📅 Jornada Mensal
+          <span style="font-size:11px;color:#4a5568">(5 semanas / CLT)</span>
+        </span>
+        <span class="r-value" id="r-mensal">--</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
 <script>
+  /* ── CALCULADORA DE HORAS ── */
   let expression = '';
   const OPS = ['+', '-', '×', '÷'];
   let history = [];
@@ -345,11 +524,9 @@
         const next = tokens[i + 1];
         if (!next) throw new Error('Expressão incompleta');
 
-        if (op === '+') {
-          result += toMinutes(next);
-        } else if (op === '-') {
-          result -= toMinutes(next);
-        } else if (op === '×') {
+        if (op === '+') result += toMinutes(next);
+        else if (op === '-') result -= toMinutes(next);
+        else if (op === '×') {
           const fator = parseFloat(next);
           if (isNaN(fator)) throw new Error('Multiplicador inválido');
           result = result * fator;
@@ -365,7 +542,6 @@
       document.getElementById('result').textContent = '= ' + resultStr;
       document.getElementById('result').classList.remove('error');
 
-      // Salva no histórico
       addToHistory(expression, resultStr);
 
       expression = resultStr;
@@ -389,14 +565,11 @@
 
   function renderHistory() {
     const list = document.getElementById('historyList');
-    const empty = document.getElementById('historyEmpty');
-
     if (history.length === 0) {
-      list.innerHTML = '<div class="history-empty" id="historyEmpty">Nenhum cálculo ainda.</div>';
+      list.innerHTML = '<div class="history-empty">Nenhum cálculo ainda.</div>';
       return;
     }
-
-    list.innerHTML = history.map((item, index) => `
+    list.innerHTML = history.map(item => `
       <div class="history-item" onclick="reuseResult('${item.result}')" title="Clique para reutilizar o resultado">
         <div class="h-expr">${item.time} &nbsp;·&nbsp; ${item.expr}</div>
         <div class="h-result">= ${item.result}</div>
@@ -417,8 +590,79 @@
     renderHistory();
   }
 
-  // Teclado
+  /* ── CALCULADORA DE JORNADA ── */
+  function timeInputToMinutes(id) {
+    const val = document.getElementById(id).value;
+    if (!val) return null;
+    const [h, m] = val.split(':').map(Number);
+    return h * 60 + m;
+  }
+
+  function calcularJornada() {
+    const erro = document.getElementById('jornada-erro');
+    const resultado = document.getElementById('jornada-resultado');
+    const badge = document.getElementById('noturna-badge');
+
+    erro.style.display = 'none';
+    resultado.classList.remove('visivel');
+    badge.classList.remove('visivel');
+
+    const entrada = timeInputToMinutes('j-entrada');
+    let saida = timeInputToMinutes('j-saida');
+    const intervalo = timeInputToMinutes('j-intervalo');
+    const dias = parseInt(document.getElementById('j-dias').value, 10);
+
+    if (entrada === null || saida === null) {
+      erro.textContent = 'Informe a entrada e a saída.';
+      erro.style.display = 'block';
+      return;
+    }
+
+    if (isNaN(dias) || dias < 1 || dias > 7) {
+      erro.textContent = 'Informe um número de dias válido (1 a 7).';
+      erro.style.display = 'block';
+      return;
+    }
+
+    // Detecta jornada noturna: saída menor que entrada = virada de dia
+    let noturna = false;
+    if (saida <= entrada) {
+      saida += 24 * 60;
+      noturna = true;
+    }
+
+    let diaria = saida - entrada - (intervalo || 0);
+
+    if (diaria <= 0) {
+      erro.textContent = 'A jornada calculada é inválida. Verifique entrada, saída e intervalo.';
+      erro.style.display = 'block';
+      return;
+    }
+
+    const semanal = diaria * dias;
+    const mensal = semanal * 5;
+
+    document.getElementById('r-diaria').textContent = toHHMM(diaria);
+    document.getElementById('r-semanal').textContent = toHHMM(semanal);
+    document.getElementById('r-mensal').textContent = toHHMM(mensal);
+
+    if (noturna) badge.classList.add('visivel');
+    resultado.classList.add('visivel');
+  }
+
+  function limparJornada() {
+    document.getElementById('j-entrada').value = '';
+    document.getElementById('j-saida').value = '';
+    document.getElementById('j-intervalo').value = '01:00';
+    document.getElementById('j-dias').value = '5';
+    document.getElementById('jornada-erro').style.display = 'none';
+    document.getElementById('noturna-badge').classList.remove('visivel');
+    document.getElementById('jornada-resultado').classList.remove('visivel');
+  }
+
+  /* ── TECLADO ── */
   document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT') return;
     if (e.key >= '0' && e.key <= '9') addChar(e.key);
     else if (e.key === ':') addChar(':');
     else if (e.key === '+') addOp('+');
